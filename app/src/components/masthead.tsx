@@ -1,43 +1,23 @@
 import Link from "next/link";
 import type { Locale } from "@/app/[locale]/dictionaries";
 import { getDictionary } from "@/app/[locale]/dictionaries";
+import { LangToggle } from "./lang-toggle";
 
 /**
- * Minimal masthead — wordmark + four nav links + language toggle.
+ * Minimal masthead — wordmark + nav links + language toggle.
  * Trimmed from the original V1 design per the "simple/modern" directive.
  */
-export async function Masthead({
-  locale,
-  pathWithoutLocale = "",
-}: {
-  locale: Locale;
-  pathWithoutLocale?: string;
-}) {
+export async function Masthead({ locale }: { locale: Locale }) {
   const dict = await getDictionary(locale);
   const otherLocale: Locale = locale === "en" ? "mn" : "en";
 
   const NAV = [
     { href: `/${locale}`, label: locale === "mn" ? "Нийтлэл" : "Articles" },
-    {
-      href: `/${locale}/minerals`,
-      label: dict.masthead.nav.minerals,
-    },
-    {
-      href: `/${locale}/glossary`,
-      label: dict.masthead.nav.glossary,
-    },
-    {
-      href: `/${locale}/forum`,
-      label: dict.masthead.nav.forum,
-    },
-    {
-      href: `/${locale}/directory`,
-      label: dict.masthead.nav.directory,
-    },
-    {
-      href: `/${locale}/search`,
-      label: dict.masthead.nav.search,
-    },
+    { href: `/${locale}/minerals`, label: dict.masthead.nav.minerals },
+    { href: `/${locale}/glossary`, label: dict.masthead.nav.glossary },
+    { href: `/${locale}/forum`, label: dict.masthead.nav.forum },
+    { href: `/${locale}/directory`, label: dict.masthead.nav.directory },
+    { href: `/${locale}/search`, label: dict.masthead.nav.search },
   ];
 
   return (
@@ -65,13 +45,11 @@ export async function Masthead({
           </ul>
         </nav>
 
-        <Link
-          href={`/${otherLocale}${pathWithoutLocale}`}
-          prefetch={false}
-          className="font-[family-name:var(--font-mono)] text-[11px] uppercase tracking-widest text-ink-muted transition-colors hover:text-brass"
-        >
-          {dict.lang.switch}
-        </Link>
+        <LangToggle
+          locale={locale}
+          otherLocale={otherLocale}
+          label={dict.lang.switch}
+        />
       </div>
     </header>
   );
