@@ -2,14 +2,10 @@
 /**
  * Migration 02 — copy legacy media files into /public/legacy/.
  *
- * Phase 1a scope: only article-adjacent media.
- *   • upload/news/         — hero images + inline images used by srcms_news
- *   • <root>/*.{jpg,png,…} — mineral/rock photos referenced inline
- *   • erdes/               — mineral page photos (small set, harmless)
- *
- * Other directories (upload/glossary, upload/gallery, Paper/, module/forum/
- * avatars + smileys) ship in later sub-phases when we migrate those content
- * types.
+ * Running scope (extended across sub-phases; idempotent):
+ *   Phase 1a: upload/news/, root loose images, erdes/
+ *   Phase 1b: upload/glossary/, upload/Petrography/
+ *   (Forum avatars + smileys deliberately skipped — not worth the bytes.)
  *
  * Idempotent: skip if destination already exists with matching size.
  * Quality filter: skip files with 0 bytes (broken uploads).
@@ -121,6 +117,24 @@ async function main() {
   await copyDirRecursive(
     path.join(LEGACY_PUBLIC_HTML, "erdes"),
     path.join(APP_LEGACY_MEDIA, "erdes"),
+    (name) => IMAGE_EXTS.has(path.extname(name).toLowerCase()),
+    stats,
+  );
+
+  // 4. upload/glossary/ — glossary term photos
+  console.log("Copying upload/glossary/ ...");
+  await copyDirRecursive(
+    path.join(LEGACY_PUBLIC_HTML, "upload", "glossary"),
+    path.join(APP_LEGACY_MEDIA, "upload", "glossary"),
+    (name) => IMAGE_EXTS.has(path.extname(name).toLowerCase()),
+    stats,
+  );
+
+  // 5. upload/Petrography/ — mineral/rock page photos
+  console.log("Copying upload/Petrography/ ...");
+  await copyDirRecursive(
+    path.join(LEGACY_PUBLIC_HTML, "upload", "Petrography"),
+    path.join(APP_LEGACY_MEDIA, "upload", "Petrography"),
     (name) => IMAGE_EXTS.has(path.extname(name).toLowerCase()),
     stats,
   );
