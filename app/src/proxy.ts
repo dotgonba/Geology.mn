@@ -2,7 +2,7 @@ import { NextResponse } from "next/server";
 import type { NextRequest } from "next/server";
 
 const LOCALES = ["en", "mn"] as const;
-const DEFAULT_LOCALE = "en";
+const DEFAULT_LOCALE = "mn";
 
 function pickLocale(request: NextRequest): string {
   const header = request.headers.get("accept-language") ?? "";
@@ -18,7 +18,39 @@ function pickLocale(request: NextRequest): string {
   return preferred.split("-")[0]!;
 }
 
+/**
+ * Legacy-URL normalization.
+ *
+ *   /index.php?pid=<P>&id=<N>     → /api/legacy-redirect?id=<N>
+ *   /glossary_details.php?id=<N>  → /api/legacy-redirect?id=<N>&type=glossary
+ *
+ * The destination route looks up the numeric id across every migrated
+ * content table and 301s to the new URL.
+ */
+function handleLegacyPath(request: NextRequest): NextResponse | null {
+  const { pathname, searchParams } = request.nextUrl;
+  const id = searchParams.get("id") ?? "";
+  if (!id) return null;
+
+  if (pathname === "/index.php") {
+    const url = request.nextUrl.clone();
+    url.pathname = "/api/legacy-redirect";
+    url.search = `?id=${encodeURIComponent(id)}`;
+    return NextResponse.rewrite(url);
+  }
+  if (pathname === "/glossary_details.php") {
+    const url = request.nextUrl.clone();
+    url.pathname = "/api/legacy-redirect";
+    url.search = `?id=${encodeURIComponent(id)}&type=glossary`;
+    return NextResponse.rewrite(url);
+  }
+  return null;
+}
+
 export function proxy(request: NextRequest) {
+  const legacy = handleLegacyPath(request);
+  if (legacy) return legacy;
+
   const { pathname } = request.nextUrl;
   const hasLocale = LOCALES.some(
     (locale) =>
@@ -34,7 +66,11 @@ export function proxy(request: NextRequest) {
 
 export const config = {
   matcher: [
-    // Skip Next internals, API routes, static assets, images
+    // Skip Next internals, api routes, static assets, images
     "/((?!_next|api|.*\\.[a-zA-Z0-9]+$).*)",
+    // Explicitly include legacy PHP paths (they have dots so they'd be
+    // excluded by the generic matcher above).
+    "/index.php",
+    "/glossary_details.php",
   ],
 };
