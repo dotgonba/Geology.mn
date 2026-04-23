@@ -1,0 +1,28 @@
+# -----------------------------------------------------------------
+# Repository root .gitignore (applies to the whole Geology.mn repo).
+# The `app/` folder also has its own .gitignore for Next.js artifacts.
+# -----------------------------------------------------------------
+
+# Legacy backup — huge (225 MB of photos + 37 MB SQL). Kept locally
+# for migration scripts; never committed. Migration output ends up in
+# app/ (seed JSON, /public/legacy/, etc.).
+/wetransfer_*
+/*.zip
+
+# Extracted design bundle — large, reference-only. README stays browsable
+# locally but we shouldn't ship it in the repo.
+/design/
+
+# Claude Code local settings (user-specific)
+.claude/
+
+# OS / editor junk
+.DS_Store
+Thumbs.db
+*.swp
+*~
+
+# Environment files live in /app/.env.local (also ignored there)
+.env
+.env.local
+.env.*.local

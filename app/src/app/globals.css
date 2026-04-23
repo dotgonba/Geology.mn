@@ -1,0 +1,67 @@
+@import "tailwindcss";
+
+/* Geology.mn design tokens — literary / scientific journal aesthetic.
+   Source of truth for colors, fonts, and categorical accents. */
+@theme {
+  /* Parchment palette — public site */
+  --color-parchment: #f2ece0;
+  --color-parchment-deep: #e8e0cf;
+  --color-parchment-soft: #faf6ec;
+
+  /* Ink (foreground) */
+  --color-ink: #1a1410;
+  --color-ink-soft: #3a2f24;
+  --color-ink-muted: #6a5f50;
+  --color-ink-faint: #9a8f80;
+
+  /* Hairline rules */
+  --color-rule: #c9b890;
+
+  /* Dark palette — admin console */
+  --color-night-ink: #120e0a;
+  --color-night-surface: #1a1410;
+  --color-night-surface-raised: #26201a;
+  --color-night-text: #f0e8d8;
+  --color-night-muted: #a89d87;
+
+  /* Editorial accents */
+  --color-brass: #c9a876;
+  --color-brass-deep: #9a7f52;
+  --color-copper: #b8612e;
+  --color-moss: #5a6b3a;
+  --color-ochre: #d4a547;
+
+  /* Category colors (closed enum — matches taxonomy agreed in Q6) */
+  --color-cat-volcanism: #b8612e;
+  --color-cat-seismology: #8a4a2e;
+  --color-cat-paleontology: #5a6b3a;
+  --color-cat-mineralogy: #c9a876;
+  --color-cat-climate: #4a6b7a;
+  --color-cat-tectonics: #7a4a5a;
+  --color-cat-hydrology: #4a7a7a;
+
+  /* Typography */
+  --font-display: var(--font-eb-garamond), Georgia, serif;
+  --font-body: var(--font-eb-garamond), Georgia, serif;
+  --font-ui: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-jetbrains-mono), ui-monospace, "SF Mono", Menlo, monospace;
+}
+
+/* Utility: faint horizontal rule token the primitives reuse. */
+:root {
+  --rule-soft: rgba(26, 20, 16, 0.12);
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  background: var(--color-parchment);
+  color: var(--color-ink);
+  font-family: var(--font-ui);
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}

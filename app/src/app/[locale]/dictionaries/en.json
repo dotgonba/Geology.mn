@@ -1,0 +1,35 @@
+{
+  "masthead": {
+    "tagline": "A bilingual journal of the earth sciences",
+    "nav": {
+      "volcanism": "Volcanism",
+      "seismology": "Seismology",
+      "paleontology": "Paleontology",
+      "mineralogy": "Mineralogy",
+      "climate": "Climate",
+      "tectonics": "Tectonics",
+      "hydrology": "Hydrology",
+      "minerals": "Minerals",
+      "glossary": "Glossary",
+      "forum": "Forum"
+    }
+  },
+  "home": {
+    "kicker": "Issue · Phase 0",
+    "welcome": "Geology.mn is being rebuilt",
+    "dek": "The new editorial system is coming online. This is the scaffold: tokens, typography, and bilingual routing — the shell into which the journal will be poured.",
+    "section": {
+      "featured": "Featured story",
+      "thisWeek": "This week — Top 10",
+      "latest": "Latest"
+    },
+    "placeholder": {
+      "featured": "The first field report will appear here.",
+      "top10": "The weekly world Top 10 will appear here once the review queue is live.",
+      "latest": "New articles will populate this column as the editorial console comes online."
+    }
+  },
+  "lang": {
+    "switch": "Монгол"
+  }
+}
