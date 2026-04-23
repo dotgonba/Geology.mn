@@ -34,6 +34,10 @@ export async function Masthead({
       href: `/${locale}/directory`,
       label: dict.masthead.nav.directory,
     },
+    {
+      href: `/${locale}/search`,
+      label: dict.masthead.nav.search,
+    },
   ];
 
   return (
