@@ -4,6 +4,29 @@ import { db } from "@/db/client";
 import { articleTranslations, articles } from "@/db/schema";
 import type { Locale } from "@/app/[locale]/dictionaries";
 
+export type Category =
+  | "volcanism"
+  | "seismology"
+  | "paleontology"
+  | "mineralogy"
+  | "climate"
+  | "tectonics"
+  | "hydrology";
+
+export const CATEGORIES: Category[] = [
+  "volcanism",
+  "seismology",
+  "paleontology",
+  "mineralogy",
+  "climate",
+  "tectonics",
+  "hydrology",
+];
+
+export function isCategory(value: string): value is Category {
+  return (CATEGORIES as string[]).includes(value);
+}
+
 export type ArticleCard = {
   id: number;
   slug: string;
@@ -13,6 +36,40 @@ export type ArticleCard = {
   heroImageUrl: string | null;
   publishedAt: Date;
 };
+
+/** Articles filtered to a category, newest first. */
+export async function fetchArticlesByCategory(
+  locale: Locale,
+  category: Category,
+  limit = 100,
+): Promise<ArticleCard[]> {
+  const rows = await db
+    .select({
+      id: articles.id,
+      slug: articleTranslations.slug,
+      title: articleTranslations.title,
+      dek: articleTranslations.dek,
+      category: articles.category,
+      heroImageUrl: articles.heroImageUrl,
+      publishedAt: articles.publishedAt,
+    })
+    .from(articles)
+    .innerJoin(
+      articleTranslations,
+      eq(articleTranslations.articleId, articles.id),
+    )
+    .where(
+      and(
+        eq(articles.status, "published"),
+        lte(articles.publishedAt, sql`now()`),
+        eq(articleTranslations.locale, locale),
+        eq(articles.category, category),
+      ),
+    )
+    .orderBy(desc(articles.publishedAt))
+    .limit(limit);
+  return rows;
+}
 
 /** Latest published articles visible in a given locale. */
 export async function fetchLatestArticles(

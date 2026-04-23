@@ -30,6 +30,10 @@ export async function Masthead({
       href: `/${locale}/forum`,
       label: dict.masthead.nav.forum,
     },
+    {
+      href: `/${locale}/directory`,
+      label: dict.masthead.nav.directory,
+    },
   ];
 
   return (
