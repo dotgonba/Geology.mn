@@ -139,6 +139,26 @@ async function main() {
     stats,
   );
 
+  // 6. Everything else under upload/ — recursive. Skips non-image files,
+  //    so the huge PhysicalGeology PowerPoint HTML bits get included only
+  //    for their images and the markup gets ignored.
+  console.log("Copying upload/ (recursive, images only)...");
+  await copyDirRecursive(
+    path.join(LEGACY_PUBLIC_HTML, "upload"),
+    path.join(APP_LEGACY_MEDIA, "upload"),
+    (name) => IMAGE_EXTS.has(path.extname(name).toLowerCase()),
+    stats,
+  );
+
+  // 7. Geyser/ — inline article figures
+  console.log("Copying Geyser/ ...");
+  await copyDirRecursive(
+    path.join(LEGACY_PUBLIC_HTML, "Geyser"),
+    path.join(APP_LEGACY_MEDIA, "Geyser"),
+    (name) => IMAGE_EXTS.has(path.extname(name).toLowerCase()),
+    stats,
+  );
+
   console.log(`\n✓ copied:    ${stats.copied}`);
   console.log(`  skipped:   ${stats.skipped} (already present)`);
   console.log(`  too small: ${stats.tooSmall}`);
