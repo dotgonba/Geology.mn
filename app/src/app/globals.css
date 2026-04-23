@@ -65,3 +65,67 @@ body {
   -webkit-font-smoothing: antialiased;
   text-rendering: optimizeLegibility;
 }
+
+/* Legacy article body styling — applied via .prose-body on article tags.
+   The migrated HTML comes from a 2008-era PHP CMS and uses inline styles,
+   <font>, tables, etc. We override just enough to keep it readable inside
+   the new typography. */
+.prose-body p { margin: 0 0 1em; }
+.prose-body h1,
+.prose-body h2,
+.prose-body h3 {
+  font-family: var(--font-display);
+  font-weight: 600;
+  line-height: 1.25;
+  margin: 1.6em 0 0.5em;
+  letter-spacing: -0.01em;
+}
+.prose-body h1 { font-size: 2rem; }
+.prose-body h2 { font-size: 1.5rem; }
+.prose-body h3 { font-size: 1.25rem; }
+.prose-body a {
+  color: var(--color-brass-deep);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.prose-body a:hover { color: var(--color-ink); }
+.prose-body img {
+  display: block;
+  max-width: 100%;
+  height: auto;
+  margin: 1.5em auto;
+}
+.prose-body ul,
+.prose-body ol { padding-left: 1.5em; margin: 0 0 1em; }
+.prose-body li { margin-bottom: 0.35em; }
+.prose-body blockquote {
+  margin: 1.5em 0;
+  padding: 0.5em 1.25em;
+  border-left: 3px solid var(--color-brass);
+  color: var(--color-ink-soft);
+  font-style: italic;
+}
+.prose-body table {
+  border-collapse: collapse;
+  margin: 1.5em 0;
+  max-width: 100%;
+  font-size: 0.95rem;
+}
+.prose-body td,
+.prose-body th {
+  border: 1px solid var(--color-rule);
+  padding: 0.45em 0.75em;
+  vertical-align: top;
+}
+.prose-body hr {
+  border: 0;
+  border-top: 1px solid var(--rule-soft);
+  margin: 2em 0;
+}
+.prose-body iframe {
+  max-width: 100%;
+}
+/* Tame legacy inline font sizes */
+.prose-body font[size="1"] { font-size: 0.85em; }
+.prose-body font[size="2"] { font-size: 0.95em; }
+.prose-body font[size="6"] { font-size: 1.5em; }
