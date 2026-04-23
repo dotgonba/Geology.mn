@@ -1,8 +1,28 @@
+import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { Masthead } from "@/components/masthead";
 import { Meta } from "@/components/primitives";
 import { hasLocale } from "@/app/[locale]/dictionaries";
 import { fetchGlossaryBySlug } from "@/lib/reference";
+
+export async function generateMetadata({
+  params,
+}: PageProps<"/[locale]/glossary/[slug]">): Promise<Metadata> {
+  const { locale, slug } = await params;
+  if (!hasLocale(locale)) return {};
+  const term = await fetchGlossaryBySlug(locale, slug);
+  if (!term) return {};
+  const desc = term.body
+    .replace(/<[^>]*>/g, " ")
+    .replace(/\s+/g, " ")
+    .trim()
+    .slice(0, 200);
+  return {
+    title: term.title,
+    description: desc,
+    openGraph: { title: term.title, description: desc, locale },
+  };
+}
 
 export default async function GlossaryTermPage({
   params,

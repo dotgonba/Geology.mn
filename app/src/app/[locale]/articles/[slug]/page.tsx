@@ -1,8 +1,36 @@
+import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { Masthead } from "@/components/masthead";
 import { Meta } from "@/components/primitives";
 import { hasLocale } from "@/app/[locale]/dictionaries";
 import { fetchArticleBySlug } from "@/lib/articles";
+
+export async function generateMetadata({
+  params,
+}: PageProps<"/[locale]/articles/[slug]">): Promise<Metadata> {
+  const { locale, slug } = await params;
+  if (!hasLocale(locale)) return {};
+  const article = await fetchArticleBySlug(locale, slug);
+  if (!article) return {};
+  const desc =
+    article.dek ??
+    article.body
+      .replace(/<[^>]*>/g, " ")
+      .replace(/\s+/g, " ")
+      .trim()
+      .slice(0, 200);
+  return {
+    title: article.title,
+    description: desc,
+    openGraph: {
+      title: article.title,
+      description: desc,
+      type: "article",
+      locale,
+      publishedTime: article.publishedAt.toISOString(),
+    },
+  };
+}
 
 const CATEGORY_LABEL_EN: Record<string, string> = {
   volcanism: "Volcanism",

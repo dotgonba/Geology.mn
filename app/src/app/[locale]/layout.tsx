@@ -35,9 +35,10 @@ export const metadata: Metadata = {
     "A bilingual (EN / MN) geology journal — field reports, mineralogy, and the weekly world top ten.",
 };
 
-export async function generateStaticParams() {
-  return LOCALES.map((locale) => ({ locale }));
-}
+// Intentionally no generateStaticParams here: every page under [locale] hits
+// Postgres for content, so prerendering en/mn for all of them would queue
+// parallel reads through our single pooled connection and trip the pooler's
+// statement timeout. Pages are rendered on-demand (SSR) instead.
 
 export default async function RootLayout({
   children,

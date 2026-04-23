@@ -1,8 +1,28 @@
+import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { Masthead } from "@/components/masthead";
 import { Meta } from "@/components/primitives";
 import { hasLocale } from "@/app/[locale]/dictionaries";
 import { fetchMineralBySlug } from "@/lib/reference";
+
+export async function generateMetadata({
+  params,
+}: PageProps<"/[locale]/minerals/[slug]">): Promise<Metadata> {
+  const { locale, slug } = await params;
+  if (!hasLocale(locale)) return {};
+  const item = await fetchMineralBySlug(locale, slug);
+  if (!item) return {};
+  const desc = item.body
+    .replace(/<[^>]*>/g, " ")
+    .replace(/\s+/g, " ")
+    .trim()
+    .slice(0, 200);
+  return {
+    title: item.title,
+    description: desc,
+    openGraph: { title: item.title, description: desc, locale },
+  };
+}
 
 const SUBTYPE_LABEL_EN = {
   mineral: "Mineral",
