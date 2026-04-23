@@ -1,80 +1,43 @@
 import { notFound } from "next/navigation";
 import { Masthead } from "@/components/masthead";
 import { ArticleCardView } from "@/components/article-card";
-import { Meta, Rule, SmallCap } from "@/components/primitives";
+import { Meta } from "@/components/primitives";
 import { fetchLatestArticles } from "@/lib/articles";
-import { getDictionary, hasLocale } from "./dictionaries";
+import { hasLocale } from "./dictionaries";
 
 export default async function HomePage({ params }: PageProps<"/[locale]">) {
   const { locale } = await params;
   if (!hasLocale(locale)) notFound();
-  const dict = await getDictionary(locale);
 
-  const articles = await fetchLatestArticles(locale, 12);
-  const featured = articles[0];
-  const rest = articles.slice(1);
+  const articles = await fetchLatestArticles(locale, 24);
 
   return (
     <>
       <Masthead locale={locale} />
 
-      <main className="mx-auto w-full max-w-[1280px] flex-1 px-10 py-10">
-        {!featured ? (
+      <main className="mx-auto w-full max-w-[760px] flex-1 px-6 py-16">
+        {articles.length === 0 ? (
           <EmptyState locale={locale} />
         ) : (
-          <>
-            {/* Featured hero */}
-            <section className="mb-14 grid gap-10 md:grid-cols-5">
-              <div className="md:col-span-3">
-                <ArticleCardView article={featured} locale={locale} />
+          <div className="space-y-12">
+            {articles.map((a, i) => (
+              <div key={a.id}>
+                <ArticleCardView article={a} locale={locale} />
+                {i < articles.length - 1 ? (
+                  <div
+                    className="mt-12 h-px bg-[color:var(--rule-soft)]"
+                    aria-hidden="true"
+                  />
+                ) : null}
               </div>
-              <aside className="md:col-span-2">
-                <SmallCap className="text-ink-muted">
-                  {dict.home.section.thisWeek}
-                </SmallCap>
-                <Rule className="mt-2" />
-                <ul className="mt-4 space-y-4">
-                  {rest.slice(0, 5).map((a, i) => (
-                    <li key={a.id} className="flex gap-3">
-                      <Meta className="w-6 shrink-0 text-right tabular-nums">
-                        {String(i + 1).padStart(2, "0")}
-                      </Meta>
-                      <a
-                        href={`/${locale}/articles/${a.slug}`}
-                        className="flex-1 font-[family-name:var(--font-display)] text-base leading-snug text-ink transition-colors hover:text-brass-deep"
-                      >
-                        {a.title}
-                      </a>
-                    </li>
-                  ))}
-                </ul>
-              </aside>
-            </section>
-
-            <Rule className="mb-10" />
-
-            {/* Latest grid */}
-            <section>
-              <div className="mb-8 flex items-end justify-between">
-                <h2 className="font-[family-name:var(--font-display)] text-3xl italic font-medium text-ink">
-                  {dict.home.section.latest}
-                </h2>
-                <Meta>{rest.length} articles</Meta>
-              </div>
-              <div className="grid grid-cols-1 gap-12 md:grid-cols-2 lg:grid-cols-3">
-                {rest.map((a) => (
-                  <ArticleCardView key={a.id} article={a} locale={locale} />
-                ))}
-              </div>
-            </section>
-          </>
+            ))}
+          </div>
         )}
 
-        <Rule className="mt-16" />
-        <footer className="mt-8 flex items-center justify-between">
+        <footer className="mt-24 flex items-center justify-between border-t border-[color:var(--rule-soft)] pt-6">
           <Meta>© {new Date().getFullYear()} Geology.mn</Meta>
           <Meta>
-            {locale === "mn" ? "ҮЕ ШАТ 1A · 262 НИЙТЛЭЛ" : "PHASE 1A · 262 ARTICLES"}
+            {locale === "mn" ? "Монгол хэл дээрх сэтгүүл" : "Editorial journal"}
           </Meta>
         </footer>
       </main>
@@ -84,19 +47,16 @@ export default async function HomePage({ params }: PageProps<"/[locale]">) {
 
 function EmptyState({ locale }: { locale: "en" | "mn" }) {
   return (
-    <section className="mx-auto max-w-2xl py-20 text-center">
-      <SmallCap className="text-copper">
-        {locale === "mn" ? "Шинэ эхлэл" : "New beginning"}
-      </SmallCap>
-      <h1 className="mt-4 font-[family-name:var(--font-display)] text-4xl italic font-medium text-ink">
+    <section className="py-20 text-center">
+      <h1 className="font-[family-name:var(--font-display)] text-3xl italic font-medium leading-tight text-ink">
         {locale === "mn"
           ? "Энэ хэлний нийтлэлүүд удахгүй нэмэгдэнэ"
           : "Articles in this language are coming soon"}
       </h1>
-      <p className="mt-4 font-[family-name:var(--font-display)] text-lg leading-relaxed text-ink-soft">
+      <p className="mt-4 font-[family-name:var(--font-display)] text-base leading-relaxed text-ink-soft">
         {locale === "mn"
-          ? "Одоогоор монгол хэл дээр 262 нийтлэл шилжсэн. Англи орчуулгууд хожим нэмэгдэнэ."
-          : "262 Mongolian articles have migrated. English translations will be added later — switch to Монгол in the top right to browse them."}
+          ? "Одоогоор монгол хэл дээр нийтлэлүүд байна."
+          : "Switch to Монгол in the top right to browse the archive."}
       </p>
     </section>
   );
