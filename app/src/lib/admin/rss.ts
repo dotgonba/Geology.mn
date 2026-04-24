@@ -35,27 +35,78 @@ export type FeedConfig = {
 
 /** Our starter list — every feed here is publicly reachable RSS or Atom. */
 export const DEFAULT_FEEDS: FeedConfig[] = [
+  // ── US federal / institutional ──────────────────────────────────────────
+  { name: "USGS", url: "https://www.usgs.gov/news/headlines/rss" },
   {
-    name: "USGS",
-    url: "https://www.usgs.gov/news/headlines/rss",
-  },
-  {
-    name: "USGS Earthquake",
+    name: "USGS Significant Earthquakes",
     url: "https://earthquake.usgs.gov/earthquakes/feed/v1.0/summary/significant_week.atom",
     defaultCategory: "seismology",
+  },
+  {
+    name: "USGS Volcano Hazards",
+    url: "https://www.usgs.gov/programs/volcano-hazards/news/feed",
+    defaultCategory: "volcanism",
+  },
+  {
+    name: "NASA Earth Observatory",
+    url: "https://earthobservatory.nasa.gov/feeds/news.rss",
   },
   {
     name: "NOAA Climate",
     url: "https://www.climate.gov/feeds/news.xml",
     defaultCategory: "climate",
   },
+  { name: "NOAA Research", url: "https://research.noaa.gov/feed/" },
+
+  // ── International institutional ─────────────────────────────────────────
   {
-    name: "Nature earth science",
-    url: "https://www.nature.com/subjects/earth-sciences.rss",
+    name: "ESA Observing Earth",
+    url: "https://www.esa.int/rssfeed/Our_Activities/Observing_the_Earth",
   },
   {
-    name: "Phys.org earth",
-    url: "https://phys.org/rss-feed/earth-news/",
+    name: "Smithsonian Volcano Weekly",
+    url: "https://volcano.si.edu/news/WeeklyVolcanoActivityReports.xml",
+    defaultCategory: "volcanism",
+  },
+  {
+    name: "British Geological Survey",
+    url: "https://www.bgs.ac.uk/news/feed/",
+  },
+
+  // ── Scientific journals / societies ─────────────────────────────────────
+  {
+    name: "Nature Earth Sciences",
+    url: "https://www.nature.com/subjects/earth-sciences.rss",
+  },
+  { name: "AGU Eos", url: "https://eos.org/feed" },
+  {
+    name: "Geological Society of London",
+    url: "https://www.geolsoc.org.uk/News/RSSFeed",
+  },
+
+  // ── Science journalism ──────────────────────────────────────────────────
+  { name: "Phys.org Earth", url: "https://phys.org/rss-feed/earth-news/" },
+  {
+    name: "ScienceDaily Earth & Climate",
+    url: "https://www.sciencedaily.com/rss/earth_climate.xml",
+  },
+  {
+    name: "LiveScience",
+    url: "https://www.livescience.com/feeds/all",
+  },
+  {
+    name: "New Scientist Earth",
+    url: "https://www.newscientist.com/subject/earth/feed/",
+  },
+
+  // ── Aggregators — broad coverage (Google News indexes thousands) ────────
+  {
+    name: "Google News — geology",
+    url: "https://news.google.com/rss/search?q=geology+OR+earthquake+OR+volcano+OR+paleontology+OR+%22earth+science%22&hl=en-US&gl=US&ceid=US%3Aen",
+  },
+  {
+    name: "Google News — Mongolia geology",
+    url: "https://news.google.com/rss/search?q=mongolia+%28geology+OR+mining+OR+earthquake+OR+fossil+OR+dinosaur%29&hl=en-US&gl=US&ceid=US%3Aen",
   },
 ];
 
