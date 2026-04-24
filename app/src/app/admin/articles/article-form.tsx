@@ -3,6 +3,7 @@
 import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
 import { saveArticle } from "@/lib/admin/article-actions";
+import { TipTapEditor } from "@/components/admin/tiptap-editor";
 
 type Initial = {
   translationId?: number;
@@ -113,14 +114,18 @@ export function ArticleForm({ initial }: { initial: Initial }) {
         rows={2}
       />
 
-      <Field
-        label="Body (HTML)"
-        name="body"
-        defaultValue={initial.body}
-        textarea
-        rows={18}
-        mono
-      />
+      <div>
+        <span className="block font-[family-name:var(--font-ui)] text-[11px] uppercase tracking-[0.15em] text-[color:var(--admin-muted)]">
+          Body
+        </span>
+        <div className="mt-1">
+          <TipTapEditor
+            name="body"
+            initialHtml={initial.body}
+            placeholder="Start writing…"
+          />
+        </div>
+      </div>
 
       <div className="grid grid-cols-1 gap-6 md:grid-cols-3">
         <Field
