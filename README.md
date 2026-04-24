@@ -1,92 +1,99 @@
 # Geology.mn
 
 Modern rebuild of Geology.mn — a bilingual (EN / MN) geology journal with
-editorial, archive, forum, and a geologists directory. Built on Next.js 16
-App Router + Supabase Postgres + Drizzle ORM + Tailwind v4.
+editorial, archive, forum, admin console, and a geologists directory. Built
+on Next.js 16 App Router + Supabase Postgres + Drizzle ORM + Tailwind v4 +
+Auth.js v5.
 
 ## Current state
 
 | Area | Status | Notes |
 |------|--------|-------|
 | Phase 0 · scaffold | ✓ | Next 16, React 19, Tailwind v4, design tokens, i18n routing, editorial primitives |
-| Phase 1a · articles | ✓ | 262 articles migrated from `srcms_news` + `srcms_erdessudlal` |
-| Phase 1b · reference | ✓ | 181 minerals + 216 glossary terms, list + detail pages |
-| Phase 1c · users | ✓ | 62 real users (4 admins + 58 contributors); legacy passwords opaque, force reset on first login |
+| Phase 1a · articles | ✓ | 262 articles migrated + homepage feed |
+| Phase 1b · reference | ✓ | 181 minerals + 216 glossary terms |
+| Phase 1c · users | ✓ | 62 users (4 admins + 58 contributors) |
 | Phase 1d · forum | ✓ | 26 sections · 54 threads · 120 posts, read-only archive |
-| Phase 1e · redirects | ✓ | `/index.php?pid=…&id=…` and `/glossary_details.php?id=…` 301 to canonical URLs via `/api/legacy-redirect` |
-| Category pages | ✓ | `/[locale]/category/{volcanism,…,hydrology}` |
-| Directory (geo) | ✓ | 458 entries from legacy `geo` table at `/[locale]/directory` |
-| Site search | ✓ | `/[locale]/search?q=…` across articles + minerals + glossary |
-| SEO | ✓ | `/sitemap.xml`, `/robots.txt`, per-page metadata + OpenGraph |
-| Phase 2 · V1 polish | — | Current homepage is an intentionally minimal typography-first feed; no pictures on cards per the "simple/modern" directive |
-| Phase 3 · admin console | — | Not started; requires Auth.js wiring |
-| Phase 4 · Top 10 crawler | — | Not started |
-| Phase 5 · deploy | — | Not started; needs Vercel + GitHub remote |
+| Phase 1e · legacy redirects | ✓ | `/index.php?id=…` 301s to canonical new URLs |
+| Bonus Phase 1 | ✓ | Category pages, directory (458 geologists), search, SEO |
+| **Phase 3a · auth** | ✓ | Auth.js v5 + credentials + bcrypt + password reset flow |
+| **Phase 3b · admin shell** | ✓ | Dark editorial console at `/admin`; admin/editor only |
+| **Phase 3c · article editor** | ✓ | List / new / edit / delete with bilingual translation siblings |
+| **Phase 3d · Top 10 review** | ✓ | URL-paste → metadata fetch → approve; homepage surfaces approved items for current ISO week |
+| **Phase 3e · media library** | ✓ | Vercel Blob uploads (when `BLOB_READ_WRITE_TOKEN` is set) |
+| **Phase 3f · comments** | ✓ | Moderation queue (empty until public form lands) |
+| **Phase 3 · user management** | ✓ | Role changes, reset-link issuance |
+| Phase 4 · Top 10 auto-crawler | — | RSS ingest feeding same review queue |
+| Phase 4 · public commenting form | — | Needs CSRF + rate limit |
+| Phase 4 · forum posting | — | Same as commenting |
+| Phase 5 · deploy | — | Needs GitHub remote + Vercel wiring |
 
 ## Repository layout
 
 ```
 Geology.mn/
 ├── app/                # Next.js app (source of truth)
-├── design/             # Claude Design bundle — reference only (gitignored)
-└── wetransfer_.../     # Legacy MySQL dump + public_html assets (gitignored)
+├── design/             # Claude Design bundle (gitignored)
+└── wetransfer_.../     # Legacy MySQL dump + public_html (gitignored)
 ```
 
 ## Stack
 
 - **Framework**: Next.js 16 App Router + TypeScript + React 19
-- **Styling**: Tailwind v4 with CSS `@theme` tokens; EB Garamond + Inter + JetBrains Mono via `next/font`
-- **Database**: Supabase Postgres 17 + Drizzle ORM
-- **Planned**: Auth.js (Phase 3), Resend (emails), Vercel Blob (media uploads), Vercel Analytics
+- **Styling**: Tailwind v4 with CSS `@theme` tokens. Two scopes: parchment (public site) + admin dark (`.admin-scope`)
+- **Fonts**: EB Garamond + Inter + JetBrains Mono via `next/font`
+- **Database**: Supabase Postgres 17 + Drizzle ORM (schema-first via `drizzle-kit push`)
+- **Auth**: Auth.js v5 beta, Credentials provider, JWT sessions, bcryptjs
+- **Media**: Vercel Blob (new uploads) + `/public/legacy/` (1,750 migrated files, ~72 MB)
+- **Search**: Postgres ILIKE across titles + article deks
+- **Emails**: Resend stub (dev logs links to server console; wire `RESEND_API_KEY` to send for real)
 
 ## Local development
 
 ```bash
 cd app
 pnpm install
-# .env.local should already have DATABASE_URL / DIRECT_DATABASE_URL set
+# .env.local needs DATABASE_URL, DIRECT_DATABASE_URL, AUTH_SECRET
 pnpm dev
 ```
 
-Then open <http://localhost:3000> — the proxy redirects to your preferred locale (`/en` or `/mn`).
+Open <http://localhost:3000> — the proxy redirects to your preferred locale.
+
+### Admin credentials for local testing
+
+`scripts/test-auth-flow.mjs` already created `sarah@admin.geology.mn` with
+password `test-password-1234`. Sign in at <http://localhost:3000/mn/sign-in>
+and you'll land on `/admin`.
+
+To activate any other migrated user, go to `/admin/users` → "reset link" →
+paste the displayed URL into a browser to set a password.
 
 ## Available commands
 
 | Command | Purpose |
 |---------|---------|
 | `pnpm dev` | Next dev server |
-| `pnpm build` | Production build |
+| `pnpm build` | Production build (29 routes) |
 | `pnpm typecheck` | `tsc --noEmit` |
-| `pnpm lint` | ESLint |
-| `pnpm db:push` | Apply schema changes to Supabase (schema-first workflow) |
-| `pnpm db:studio` | Open Drizzle Studio to browse tables |
-| `pnpm tsx scripts/migrate/01-categories.ts` | Seed tag catalog |
-| `pnpm tsx scripts/migrate/02-media.ts` | Copy legacy media into `public/legacy/` |
-| `pnpm tsx scripts/migrate/03-articles.ts` | Migrate news + long-form articles |
-| `pnpm tsx scripts/migrate/04-minerals.ts` | Migrate minerals / rocks / studies |
-| `pnpm tsx scripts/migrate/05-glossary.ts` | Migrate glossary |
-| `pnpm tsx scripts/migrate/06-users.ts` | Migrate users + admins |
-| `pnpm tsx scripts/migrate/07-forum.ts` | Migrate forum (sections + threads + posts) |
-| `pnpm tsx scripts/migrate/08-people.ts` | Migrate geologists directory |
-
-All migration scripts are idempotent — safe to re-run.
+| `pnpm db:push` | Apply schema to Supabase |
+| `pnpm db:studio` | Drizzle Studio |
+| Migration scripts | `pnpm tsx scripts/migrate/0{1..8}-*.ts` — each is idempotent |
 
 ## Conventions
 
-- **Commits**: conventional format (`feat:`, `fix:`, `chore:`, `refactor:`, `docs:`).
-- **URLs**: per-language prefixes (`/en/articles/:slug`, `/mn/articles/:slug`).
-- **Legacy URL preservation**: `legacy_id` columns + catch-all `/index.php` redirect.
-- **Data migration**: aggressive quality filter over comprehensive import — the principle of "worth the work" applies per-table.
-- **UI design**: typography-first, minimal; decorative elements get cut when they don't earn their place (no hero images on article cards, trim mode in masthead, etc).
+- **Commits**: conventional format (`feat:`, `fix:`, `refactor:`, `chore:`, `docs:`)
+- **URLs**: `/en/…` and `/mn/…` with hreflang
+- **Admin guard**: `/admin/*` requires `role ∈ {admin, editor}`; enforced in `app/admin/layout.tsx`
+- **Migrations**: quality-over-quantity — aggressive filters, idempotent, dry-run-friendly
 
-## What's deliberately not in Phase 1
+## What's NOT in yet (next priorities)
 
-- **Login / signup**: the `users` table holds 62 accounts with legacy passwords in `password_legacy`; they activate on first login via a Phase 3 reset flow.
-- **New forum posting**: threads are read-only archive. Posting requires auth.
-- **Admin console**: no `/admin` yet — article editor, Top 10 review, media library are Phase 3.
-- **Top 10 weekly**: no auto-crawler, no admin review queue. The `top10_items` table is empty; Phase 3–4.
-- **Article hero images on cards**: legacy 2008 images didn't meet the "modern/simple" bar. Inline body figures still show on detail pages.
+1. **Production deploy**: needs a GitHub remote + Vercel project + env-var set.
+2. **Public commenting form + new forum posting**: schema exists; UI + auth gating + rate limiting still to wire.
+3. **TipTap rich editor**: article body is HTML textarea today.
+4. **Top 10 auto-crawler**: manual URL-paste works; RSS cron is Phase 4.
+5. **Resend email delivery**: reset links are logged to console; flip to live email by setting `RESEND_API_KEY`.
 
 ## Environment variables
 
-See `app/.env.example`. Only `DATABASE_URL` and `DIRECT_DATABASE_URL` are needed for the current stage. Other vars (Auth.js secret, Resend, Vercel Blob) activate with later phases.
+See `app/.env.example`. Required now: `DATABASE_URL`, `DIRECT_DATABASE_URL`, `AUTH_SECRET`. Enable on demand: `BLOB_READ_WRITE_TOKEN` (media uploads), `RESEND_API_KEY` (live email).
