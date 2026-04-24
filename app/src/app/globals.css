@@ -71,6 +71,18 @@ body {
    <font>, tables, etc. We override just enough to keep it readable inside
    the new typography. */
 .prose-body p { margin: 0 0 1em; }
+
+/* Drop cap on the first paragraph of long-form prose — only when the body
+   leads with text, never when it leads with a heading or image. */
+.prose-body > p:first-child::first-letter {
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: 4.75em;
+  line-height: 0.85;
+  float: left;
+  margin: 0.05em 0.08em -0.05em 0;
+  color: var(--color-ink);
+}
 .prose-body h1,
 .prose-body h2,
 .prose-body h3 {
@@ -99,12 +111,17 @@ body {
 .prose-body ol { padding-left: 1.5em; margin: 0 0 1em; }
 .prose-body li { margin-bottom: 0.35em; }
 .prose-body blockquote {
-  margin: 1.5em 0;
-  padding: 0.5em 1.25em;
+  margin: 1.75em 0;
+  padding: 0.25em 1.5em;
   border-left: 3px solid var(--color-brass);
-  color: var(--color-ink-soft);
+  color: var(--color-ink);
+  font-family: var(--font-display);
   font-style: italic;
+  font-size: 1.4em;
+  line-height: 1.35;
+  text-wrap: balance;
 }
+.prose-body blockquote p { margin: 0 0 0.4em; }
 .prose-body table {
   border-collapse: collapse;
   margin: 1.5em 0;

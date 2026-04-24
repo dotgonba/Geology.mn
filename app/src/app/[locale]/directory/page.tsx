@@ -1,6 +1,7 @@
 import { notFound } from "next/navigation";
 import { Masthead } from "@/components/masthead";
-import { Meta } from "@/components/primitives";
+import { Kicker, Meta } from "@/components/primitives";
+import { EditorialFooter } from "@/components/editorial-footer";
 import { hasLocale } from "@/app/[locale]/dictionaries";
 import { fetchPeople } from "@/lib/people";
 
@@ -17,10 +18,11 @@ export default async function DirectoryPage({
       <Masthead locale={locale} />
       <main className="mx-auto w-full max-w-[860px] flex-1 px-6 py-16">
         <header className="mb-12">
-          <h1 className="font-[family-name:var(--font-display)] text-4xl italic font-medium text-ink">
+          <Kicker>{locale === "mn" ? "Жагсаалт" : "Directory"}</Kicker>
+          <h1 className="mt-3 font-[family-name:var(--font-display)] text-4xl italic font-medium text-ink md:text-5xl">
             {locale === "mn" ? "Геологичдын жагсаалт" : "Geologists directory"}
           </h1>
-          <p className="mt-2 font-[family-name:var(--font-display)] text-lg text-ink-soft">
+          <p className="mt-3 font-[family-name:var(--font-display)] text-lg text-ink-soft">
             {people.length}{" "}
             {locale === "mn" ? "хүн бүртгэгдсэн" : "registered"}
           </p>
@@ -49,10 +51,8 @@ export default async function DirectoryPage({
           ))}
         </ul>
 
-        <footer className="mt-16 border-t border-[color:var(--rule-soft)] pt-6">
-          <Meta>Geology.mn</Meta>
-        </footer>
       </main>
+      <EditorialFooter locale={locale} />
     </>
   );
 }

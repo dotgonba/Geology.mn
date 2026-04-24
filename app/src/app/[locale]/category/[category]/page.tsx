@@ -1,7 +1,8 @@
 import { notFound } from "next/navigation";
 import { Masthead } from "@/components/masthead";
 import { ArticleCardView } from "@/components/article-card";
-import { Meta } from "@/components/primitives";
+import { Kicker } from "@/components/primitives";
+import { EditorialFooter } from "@/components/editorial-footer";
 import { hasLocale } from "@/app/[locale]/dictionaries";
 import { fetchArticlesByCategory, isCategory } from "@/lib/articles";
 
@@ -42,13 +43,11 @@ export default async function CategoryPage({
       <Masthead locale={locale} />
       <main className="mx-auto w-full max-w-[760px] flex-1 px-6 py-16">
         <header className="mb-12">
-          <span className="font-[family-name:var(--font-ui)] text-[11px] uppercase tracking-[0.15em] text-ink-muted">
-            {locale === "mn" ? "Ангилал" : "Category"}
-          </span>
-          <h1 className="mt-3 font-[family-name:var(--font-display)] text-4xl italic font-medium text-ink">
+          <Kicker>{locale === "mn" ? "Ангилал" : "Category"}</Kicker>
+          <h1 className="mt-3 font-[family-name:var(--font-display)] text-4xl italic font-medium text-ink md:text-5xl">
             {label}
           </h1>
-          <p className="mt-2 font-[family-name:var(--font-display)] text-base text-ink-soft">
+          <p className="mt-3 font-[family-name:var(--font-display)] text-base text-ink-soft">
             {articles.length}{" "}
             {locale === "mn" ? "нийтлэл" : "articles"}
           </p>
@@ -76,10 +75,8 @@ export default async function CategoryPage({
           </div>
         )}
 
-        <footer className="mt-16 border-t border-[color:var(--rule-soft)] pt-6">
-          <Meta>Geology.mn</Meta>
-        </footer>
       </main>
+      <EditorialFooter locale={locale} />
     </>
   );
 }

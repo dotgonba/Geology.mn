@@ -1,7 +1,8 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Masthead } from "@/components/masthead";
-import { Meta } from "@/components/primitives";
+import { Kicker, Meta } from "@/components/primitives";
+import { EditorialFooter } from "@/components/editorial-footer";
 import { hasLocale } from "@/app/[locale]/dictionaries";
 import { fetchMinerals } from "@/lib/reference";
 
@@ -38,10 +39,11 @@ export default async function MineralsIndex({
       <Masthead locale={locale} />
       <main className="mx-auto w-full max-w-[880px] flex-1 px-6 py-16">
         <header className="mb-12">
-          <h1 className="font-[family-name:var(--font-display)] text-4xl italic font-medium text-ink">
+          <Kicker>{locale === "mn" ? "Лавлах" : "Reference"}</Kicker>
+          <h1 className="mt-3 font-[family-name:var(--font-display)] text-4xl italic font-medium text-ink md:text-5xl">
             {locale === "mn" ? "Эрдэс ба чулуулаг" : "Minerals & rocks"}
           </h1>
-          <p className="mt-2 font-[family-name:var(--font-display)] text-lg text-ink-soft">
+          <p className="mt-3 font-[family-name:var(--font-display)] text-lg text-ink-soft">
             {items.length}{" "}
             {locale === "mn" ? "бичлэг · цагаан толгойн дарааллаар" : "entries, A–Z"}
           </p>
@@ -74,10 +76,8 @@ export default async function MineralsIndex({
           );
         })}
 
-        <footer className="mt-16 border-t border-[color:var(--rule-soft)] pt-6">
-          <Meta>Geology.mn</Meta>
-        </footer>
       </main>
+      <EditorialFooter locale={locale} />
     </>
   );
 }

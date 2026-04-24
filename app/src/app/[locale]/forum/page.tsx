@@ -1,7 +1,8 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Masthead } from "@/components/masthead";
-import { Meta } from "@/components/primitives";
+import { Kicker, Meta } from "@/components/primitives";
+import { EditorialFooter } from "@/components/editorial-footer";
 import { hasLocale } from "@/app/[locale]/dictionaries";
 import { fetchForumSections } from "@/lib/forum";
 
@@ -18,10 +19,11 @@ export default async function ForumIndex({
       <Masthead locale={locale} />
       <main className="mx-auto w-full max-w-[760px] flex-1 px-6 py-16">
         <header className="mb-12">
-          <h1 className="font-[family-name:var(--font-display)] text-4xl italic font-medium text-ink">
+          <Kicker>{locale === "mn" ? "Архив" : "Archive"}</Kicker>
+          <h1 className="mt-3 font-[family-name:var(--font-display)] text-4xl italic font-medium text-ink md:text-5xl">
             {locale === "mn" ? "Форум" : "Forum"}
           </h1>
-          <p className="mt-2 font-[family-name:var(--font-display)] text-lg text-ink-soft">
+          <p className="mt-3 font-[family-name:var(--font-display)] text-lg text-ink-soft">
             {locale === "mn"
               ? "2010 оны хуучин хэлэлцүүлгийн архив"
               : "Archive of 2010-era discussions (read-only)"}
@@ -60,10 +62,8 @@ export default async function ForumIndex({
           </ul>
         )}
 
-        <footer className="mt-16 border-t border-[color:var(--rule-soft)] pt-6">
-          <Meta>Geology.mn</Meta>
-        </footer>
       </main>
+      <EditorialFooter locale={locale} />
     </>
   );
 }

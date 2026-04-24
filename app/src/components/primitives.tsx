@@ -72,3 +72,37 @@ export function DropCap({ children }: { children: string }) {
     </span>
   );
 }
+
+/**
+ * Editorial kicker — copper diamond + small-cap label that sits above a
+ * display headline (lead story, article hero, section opener).
+ */
+export function Kicker({
+  children,
+  className = "",
+}: {
+  children: ReactNode;
+  className?: string;
+}) {
+  return (
+    <SmallCap className={`text-copper ${className}`}>
+      <span aria-hidden="true" className="mr-1.5">◆</span>
+      {children}
+    </SmallCap>
+  );
+}
+
+/**
+ * Figure caption — italic mono meta, used under photographs and diagrams.
+ */
+export function FigCaption({
+  children,
+  className = "",
+}: {
+  children: ReactNode;
+  className?: string;
+}) {
+  return (
+    <Meta className={`block italic ${className}`}>{children}</Meta>
+  );
+}

@@ -2,7 +2,8 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { auth } from "@/auth";
 import { Masthead } from "@/components/masthead";
-import { Meta } from "@/components/primitives";
+import { DoubleRule, Kicker, Meta } from "@/components/primitives";
+import { EditorialFooter } from "@/components/editorial-footer";
 import { CommentForm } from "@/components/comment-form";
 import { hasLocale } from "@/app/[locale]/dictionaries";
 import { fetchArticleBySlug } from "@/lib/articles";
@@ -87,23 +88,19 @@ export default async function ArticlePage({
       <Masthead locale={locale} />
       <main className="mx-auto w-full max-w-[720px] flex-1 px-6 py-16">
         <header className="mb-10">
-          <div className="flex items-center gap-3 text-ink-muted">
-            {categoryLabel ? (
-              <span className="font-[family-name:var(--font-ui)] text-[11px] uppercase tracking-[0.15em]">
-                {categoryLabel}
-              </span>
-            ) : null}
-            {categoryLabel ? <span className="opacity-40">·</span> : null}
-            <Meta>{dateStr}</Meta>
-          </div>
-          <h1 className="mt-4 font-[family-name:var(--font-display)] text-4xl italic font-medium leading-[1.15] tracking-[-0.01em] text-ink">
+          {categoryLabel ? <Kicker>{categoryLabel}</Kicker> : null}
+          <h1 className="mt-3 font-[family-name:var(--font-display)] text-4xl font-medium leading-[1.05] tracking-[-0.015em] text-ink text-balance md:text-5xl">
             {article.title}
           </h1>
           {article.dek ? (
-            <p className="mt-5 font-[family-name:var(--font-display)] text-lg leading-relaxed text-ink-soft">
+            <p className="mt-5 font-[family-name:var(--font-display)] text-lg italic leading-relaxed text-ink-soft md:text-xl">
               {article.dek}
             </p>
           ) : null}
+          <DoubleRule className="mt-8" />
+          <div className="mt-4 flex flex-wrap items-center gap-x-3 gap-y-1 text-ink-muted">
+            <Meta>{dateStr}</Meta>
+          </div>
         </header>
 
         <article
@@ -161,16 +158,17 @@ export default async function ArticlePage({
           />
         </section>
 
-        <footer className="mt-16 flex items-center justify-between border-t border-[color:var(--rule-soft)] pt-6">
+        <nav className="mt-16 flex items-center justify-between border-t border-[color:var(--rule-soft)] pt-6">
           <a
             href={`/${locale}`}
-            className="font-[family-name:var(--font-mono)] text-[11px] uppercase tracking-widest text-ink-muted transition-colors hover:text-brass"
+            className="font-[family-name:var(--font-mono)] text-[11px] uppercase tracking-widest text-ink-muted transition-colors hover:text-brass-deep"
           >
             ← {locale === "mn" ? "Буцах" : "Back"}
           </a>
           <Meta>Geology.mn</Meta>
-        </footer>
+        </nav>
       </main>
+      <EditorialFooter locale={locale} />
     </>
   );
 }
