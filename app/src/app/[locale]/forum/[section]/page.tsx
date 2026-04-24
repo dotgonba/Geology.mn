@@ -1,7 +1,9 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { auth } from "@/auth";
 import { Masthead } from "@/components/masthead";
 import { Meta } from "@/components/primitives";
+import { NewThreadForm } from "@/components/new-thread-form";
 import { hasLocale } from "@/app/[locale]/dictionaries";
 import { fetchThreadsInSection } from "@/lib/forum";
 
@@ -11,9 +13,13 @@ export default async function ForumSectionPage({
   const { locale, section: sectionSlug } = await params;
   if (!hasLocale(locale)) notFound();
 
-  const data = await fetchThreadsInSection(sectionSlug);
+  const [data, session] = await Promise.all([
+    fetchThreadsInSection(sectionSlug),
+    auth(),
+  ]);
   if (!data) notFound();
   const { section, threads } = data;
+  const signedIn = Boolean(session?.user);
 
   const fmt = new Intl.DateTimeFormat(locale === "mn" ? "mn-MN" : "en-GB", {
     day: "numeric",
@@ -41,6 +47,14 @@ export default async function ForumSectionPage({
             </p>
           ) : null}
         </header>
+
+        <div className="mb-8">
+          <NewThreadForm
+            locale={locale}
+            sectionSlug={section.slug}
+            signedIn={signedIn}
+          />
+        </div>
 
         <ul className="divide-y divide-[color:var(--rule-soft)]">
           {threads.map((t) => (

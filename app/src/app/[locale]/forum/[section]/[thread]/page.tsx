@@ -1,6 +1,8 @@
 import { notFound } from "next/navigation";
+import { auth } from "@/auth";
 import { Masthead } from "@/components/masthead";
 import { Meta } from "@/components/primitives";
+import { ReplyForm } from "@/components/reply-form";
 import { hasLocale } from "@/app/[locale]/dictionaries";
 import { fetchThreadWithPosts } from "@/lib/forum";
 
@@ -10,9 +12,13 @@ export default async function ForumThreadPage({
   const { locale, section: sectionSlug, thread: threadSlug } = await params;
   if (!hasLocale(locale)) notFound();
 
-  const data = await fetchThreadWithPosts(sectionSlug, threadSlug);
+  const [data, session] = await Promise.all([
+    fetchThreadWithPosts(sectionSlug, threadSlug),
+    auth(),
+  ]);
   if (!data) notFound();
   const { section, thread, posts } = data;
+  const signedIn = Boolean(session?.user);
 
   const fmt = new Intl.DateTimeFormat(locale === "mn" ? "mn-MN" : "en-GB", {
     day: "numeric",
@@ -59,8 +65,15 @@ export default async function ForumThreadPage({
           ))}
         </ol>
 
+        <ReplyForm
+          locale={locale}
+          sectionSlug={section.slug}
+          threadSlug={threadSlug}
+          signedIn={signedIn}
+        />
+
         <footer className="mt-16 border-t border-[color:var(--rule-soft)] pt-6">
-          <Meta>Geology.mn · {locale === "mn" ? "Архив" : "Archive"}</Meta>
+          <Meta>Geology.mn</Meta>
         </footer>
       </main>
     </>
