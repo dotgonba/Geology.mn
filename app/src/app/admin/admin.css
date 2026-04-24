@@ -1,0 +1,21 @@
+/* Admin-only palette overrides. Scoped via `.admin-scope` so the public
+   site stays parchment/light. */
+.admin-scope {
+  --admin-bg: #120e0a;
+  --admin-surface: #1a1410;
+  --admin-raised: #26201a;
+  --admin-text: #f0e8d8;
+  --admin-muted: #a89d87;
+  --admin-rule: #3a2f24;
+  --admin-accent: #c9a876;
+}
+
+.admin-scope a {
+  color: inherit;
+}
+
+.admin-scope .admin-sidebar-link--active {
+  background: color-mix(in srgb, var(--admin-accent) 15%, transparent);
+  color: var(--admin-text);
+  border-color: var(--admin-accent);
+}
