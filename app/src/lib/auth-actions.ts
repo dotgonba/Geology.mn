@@ -97,16 +97,20 @@ export async function requestPasswordReset(
   });
 
   const link = `${process.env.AUTH_URL ?? "http://localhost:3000"}/mn/reset-password/${token}`;
-  const resendKey = process.env.RESEND_API_KEY;
-  if (resendKey) {
-    // Email via Resend. We don't have the `resend` package installed yet,
-    // so this branch is a no-op until someone adds it in Phase 3+.
-    // For now fall through to console log.
+  const { passwordResetTemplate, sendEmail } = await import("@/lib/email");
+  const tmpl = passwordResetTemplate(link);
+  const res = await sendEmail({
+    to: normalizedEmail,
+    subject: tmpl.subject,
+    text: tmpl.text,
+    html: tmpl.html,
+  });
+  if (!res.ok) {
+    // eslint-disable-next-line no-console
+    console.error(
+      `[auth] reset email failed for ${normalizedEmail}: ${res.message}`,
+    );
   }
-  // eslint-disable-next-line no-console
-  console.log(
-    `[auth] password reset requested for ${normalizedEmail}\n  link: ${link}\n  expires: ${expiresAt.toISOString()}`,
-  );
   return { ok: true };
 }
 
