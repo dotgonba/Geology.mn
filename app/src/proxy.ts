@@ -52,6 +52,23 @@ export function proxy(request: NextRequest) {
   if (legacy) return legacy;
 
   const { pathname } = request.nextUrl;
+
+  // /mn/admin, /en/admin, /{locale}/admin/... → redirect to /admin[...]
+  // Admin is intentionally not locale-prefixed (editorial tooling, not content).
+  for (const locale of LOCALES) {
+    const stripped =
+      pathname === `/${locale}/admin`
+        ? "/admin"
+        : pathname.startsWith(`/${locale}/admin/`)
+          ? pathname.slice(`/${locale}`.length)
+          : null;
+    if (stripped) {
+      const url = request.nextUrl.clone();
+      url.pathname = stripped;
+      return NextResponse.redirect(url);
+    }
+  }
+
   const hasLocale = LOCALES.some(
     (locale) =>
       pathname === `/${locale}` || pathname.startsWith(`/${locale}/`),
