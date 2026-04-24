@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { fetchTop10AllWeeks, isoWeek } from "@/lib/admin/top10";
 import { AddUrlForm } from "./add-url-form";
+import { RunCrawlButton } from "./run-crawl-button";
 import { StatusBadge } from "./status-badge";
 
 export default async function AdminTop10Page() {
@@ -27,8 +28,17 @@ export default async function AdminTop10Page() {
         </p>
       </header>
 
-      <section className="mb-12 border border-[color:var(--admin-rule)] bg-[color:var(--admin-surface)] p-5">
+      <section className="mb-6 border border-[color:var(--admin-rule)] bg-[color:var(--admin-surface)] p-5">
         <AddUrlForm />
+      </section>
+
+      <section className="mb-12 border border-[color:var(--admin-rule)] bg-[color:var(--admin-surface)] p-5">
+        <div className="mb-3 font-[family-name:var(--font-ui)] text-[11px] uppercase tracking-[0.15em] text-[color:var(--admin-muted)]">
+          Auto-crawler — pulls USGS / Nature / NOAA / phys.org RSS, scores
+          each entry by keyword relevance + freshness, and seeds this week's
+          queue with up to 15 new candidates.
+        </div>
+        <RunCrawlButton />
       </section>
 
       {weeks.length === 0 ? (
