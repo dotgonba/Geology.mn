@@ -9,3 +9,4 @@ export * from "./people";
 export * from "./legacy";
 export * from "./top10";
 export * from "./comments";
+export * from "./auth";
